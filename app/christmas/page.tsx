@@ -7,6 +7,7 @@ import XmasCalendar from "@/components/xmas/XmasCalendar";
 import XmasSignupForm from "@/components/xmas/XmasSignupForm";
 import { buildCalendarView } from "@/lib/xmas/offers.server";
 import { resolveXmasState } from "@/lib/xmas/state.server";
+import type { XmasPhase } from "@/lib/xmas/calendar";
 import { xmasSans, xmasSerif } from "@/lib/xmas/fonts";
 import { ONLINE_BOOKING_URL, PHONE_DISPLAY } from "@/lib/constants";
 import { HOLIDAY_HOURS_LINE, holidayHoursActive } from "@/lib/data/holidayHours";
@@ -17,8 +18,9 @@ import styles from "@/components/xmas/Xmas.module.css";
 /*
  * 12 Days of Christmas 2026 (Dec 14–25). The date gate runs on the server in Eastern time on
  * every request: before Dec 14 every drawer is locked and no price is sent; Dec 14–25 only
- * today's offer is sent; from Dec 26 the calendar shows that it has ended. Offer data lives in
- * lib/xmas/offers.server.ts. ?preview=<XMAS_PREVIEW_TOKEN>&day=<0–13> renders any day (noindex).
+ * today's offer is sent; Dec 26–31 (extension) all 12 are open and requested together; from Jan 1
+ * the calendar shows that it has ended. Offer data lives in lib/xmas/offers.server.ts.
+ * ?preview=<XMAS_PREVIEW_TOKEN>&day=<0–14> renders any day, 13 = extension (noindex).
  */
 export const dynamic = "force-dynamic";
 
@@ -26,20 +28,23 @@ type SearchParams = Promise<{ preview?: string | string[]; day?: string | string
 
 const TITLE = "12 Days of Christmas | Harmony Med Spa Sarasota";
 const DESCRIPTION = "Unlock a new holiday gift from Harmony Med Spa each day, December 14–25. Join the Christmas list for email or text reveals.";
+const EXTENDED_DESCRIPTION = "All 12 of Harmony Med Spa’s holiday specials are open through December 31. View any day and request one or several online.";
 
 export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
   const params = await searchParams;
   const isPreviewUrl = params.preview !== undefined || params.day !== undefined;
+  const { state } = resolveXmasState(params);
   return {
     title: { absolute: TITLE },
-    description: DESCRIPTION,
+    description: state.phase === "extended" ? EXTENDED_DESCRIPTION : DESCRIPTION,
     alternates: { canonical: "/christmas" },
     openGraph: openGraphFor("/christmas", { title: TITLE }),
     ...(isPreviewUrl ? { robots: { index: false, follow: false } } : {}),
   };
 }
 
-function lede(phase: "teaser" | "open" | "ended") {
+function lede(phase: XmasPhase) {
+  if (phase === "extended") return "Missed a day, or want another? All 12 holiday specials are open through December 31, 11:59 PM ET. Open any day and request one or several.";
   if (phase === "teaser") return "A new holiday gift opens each day, December 14–25. The first drawer opens Monday, December 14 at 12:00 AM ET.";
   if (phase === "ended") return "Thank you for celebrating with us. The 12 Days of Christmas have ended.";
   return "Today’s gift is open until 11:59 PM ET. Earlier days stay visible as ended; future days stay locked.";
@@ -48,7 +53,8 @@ function lede(phase: "teaser" | "open" | "ended") {
 export default async function ChristmasPage({ searchParams }: { searchParams: SearchParams }) {
   const { state, preview } = resolveXmasState(await searchParams);
   const view = buildCalendarView(state, preview);
-  const heading = state.phase === "teaser" ? "The 12 Days of Christmas start December 14"
+  const extended = state.phase === "extended";
+  const heading = extended ? "All 12 Days of Christmas are open" : state.phase === "teaser" ? "The 12 Days of Christmas start December 14"
     : state.phase === "ended" ? "The 12 Days have ended. Thank you!" : "Unlock Harmony’s 12 Days of Christmas";
 
   return (
@@ -63,7 +69,7 @@ export default async function ChristmasPage({ searchParams }: { searchParams: Se
         </div>
         <div className={`${styles.wrap} ${styles.heroInner}`}>
           {preview ? <p className={styles.previewTag}>Preview for review. Forms are switched off.</p> : null}
-          <p className={styles.eyebrow}><span aria-hidden="true">✦</span> Harmony Med Spa · Sarasota · December 14–25 <span aria-hidden="true">✦</span></p>
+          <p className={styles.eyebrow}><span aria-hidden="true">✦</span> Harmony Med Spa · Sarasota · {extended ? "Through December 31" : "December 14–25"} <span aria-hidden="true">✦</span></p>
           <h1 className={styles.h1}>{heading}</h1>
           <p className={styles.lede}>{lede(state.phase)}</p>
           {state.phase === "open" && view.openDay ? (
@@ -81,7 +87,7 @@ export default async function ChristmasPage({ searchParams }: { searchParams: Se
           ) : null}
           {state.phase !== "ended" ? (
             <div className={styles.heroActions}>
-              <a className={styles.btn} href="#xmas-calendar">{state.phase === "open" ? "Open today’s gift" : "See the calendar"}</a>
+              <a className={styles.btn} href="#xmas-calendar">{extended ? "See all 12 specials" : state.phase === "open" ? "Open today’s gift" : "See the calendar"}</a>
               {view.signupOpen ? <a className={`${styles.btn} ${styles.btnGhost}`} href="#alerts">Get email or text alerts</a> : null}
             </div>
           ) : null}
@@ -102,7 +108,7 @@ export default async function ChristmasPage({ searchParams }: { searchParams: Se
           <div className={styles.wrap}>
             <div className={styles.calHead}>
               <p className={styles.kicker}>The calendar</p>
-              <h2 id="xmas-cal-title" className={styles.h2}>Twelve gifts, one each day</h2>
+              <h2 id="xmas-cal-title" className={styles.h2}>{extended ? "Twelve specials, open any day" : "Twelve gifts, one each day"}</h2>
             </div>
             <XmasCalendar view={view} />
           </div>
@@ -115,8 +121,17 @@ export default async function ChristmasPage({ searchParams }: { searchParams: Se
             <p className={styles.kicker}>How it works</p>
             <h2 id="xmas-how" className={styles.h2}>Simple to request</h2>
             <ol className={styles.stepList}>
-              <li><span className={styles.stepNum}>1</span><strong>A new gift opens</strong><span>Each drawer opens at 12:00 AM Eastern and stays open until 11:59 PM that day.</span></li>
-              <li><span className={styles.stepNum}>2</span><strong>Request it online</strong><span>Pick your option and send a request. It takes about a minute and is not a purchase.</span></li>
+              {extended ? (
+                <>
+                  <li><span className={styles.stepNum}>1</span><strong>Open any day</strong><span>See the special, its price and your options. All 12 are available through December 31.</span></li>
+                  <li><span className={styles.stepNum}>2</span><strong>Add what you’d like</strong><span>Choose one special or several, then send a single request. It is not a purchase.</span></li>
+                </>
+              ) : (
+                <>
+                  <li><span className={styles.stepNum}>1</span><strong>A new gift opens</strong><span>Each drawer opens at 12:00 AM Eastern and stays open until 11:59 PM that day.</span></li>
+                  <li><span className={styles.stepNum}>2</span><strong>Request it online</strong><span>Pick your option and send a request. It takes about a minute and is not a purchase.</span></li>
+                </>
+              )}
               <li><span className={styles.stepNum}>3</span><strong>We confirm the details</strong><span>Our team contacts you to confirm price, availability and next steps.</span></li>
             </ol>
           </div>
@@ -156,7 +171,7 @@ export default async function ChristmasPage({ searchParams }: { searchParams: Se
           <details className={styles.termsBox}>
             <summary><h2 id="xmas-terms" className={styles.h3}>Holiday offer terms</h2></summary>
           <ul className={styles.terms}>
-            <li>Each offer can be requested on its date only, 12:00 AM to 11:59 PM Eastern. Requests are not purchases; our team confirms price, availability and next steps.</li>
+            <li>{extended ? "All 12 offers can be requested through December 31, 2026, 11:59 PM Eastern." : "Each offer can be requested on its date only, 12:00 AM to 11:59 PM Eastern."} Requests are not purchases; our team confirms price, availability and next steps.</li>
             <li>Holiday prices cannot be combined with other specials, membership discounts or promotional gift-card bonus credit. Purchased gift-card funds may be used as payment.</li>
             <li>Treatment eligibility, dosing and suitability are determined by a provider at consultation. Results vary and are not guaranteed.</li>
             <li>Purchased promotional services and packages are valid for 365 days from purchase. Complimentary products and gifts while supplies last, with no substitutions.</li>
