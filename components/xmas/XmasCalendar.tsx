@@ -1,61 +1,90 @@
 "use client";
 
-import { useMemo, useRef, useState, type FormEvent } from "react";
-import { trackLead } from "@/lib/analytics";
-import { PHONE_DISPLAY } from "@/lib/constants";
-import { HOLIDAY_HOURS_TEXT } from "@/lib/data/holidayHours";
-import { formatUsPhoneE164, submitLeadPayload } from "@/lib/submitLead";
+import { useRef, useState } from "react";
 import type { CalendarView, DoorView, OfferView } from "@/lib/xmas/types";
+import { availableBundles, choiceProblem, firstChoice, lineKey, money, money2, type XmasChoice, type XmasLine } from "@/lib/xmas/request";
+import XmasRequestForm from "./XmasRequestForm";
 import styles from "./Xmas.module.css";
 
-const cents = (v: number) => Math.round(v * 100) / 100;
-/** Whole dollars without decimals, otherwise two decimals. */
-export const money = (v: number) => "$" + cents(v).toLocaleString("en-US", { minimumFractionDigits: cents(v) % 1 ? 2 : 0, maximumFractionDigits: 2 });
-export const money2 = (v: number) => "$" + cents(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function doorLabel(door: DoorView) {
   if (door.state === "today") return "Open today";
   if (door.state === "past") return "Ended";
+  if (door.state === "open") return door.title ?? "Open";
   return `Opens Dec ${door.date}`;
 }
 
+const scrollTo = (el: HTMLElement | null, block: ScrollLogicalPosition) =>
+  window.requestAnimationFrame(() => el?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block }));
+
 export default function XmasCalendar({ view }: { view: CalendarView }) {
+  const extended = view.phase === "extended";
   const [selected, setSelected] = useState<number | null>(view.openDay);
+  // Dec 26–31: specials picked so far, sent together with one form.
+  const [lines, setLines] = useState<XmasLine[]>([]);
+  const [sent, setSent] = useState("");
   const panel = useRef<HTMLDivElement>(null);
+  const request = useRef<HTMLDivElement>(null);
   const door = selected ? view.doors[selected - 1] : null;
+  const openOffer = extended ? view.offers.find((o) => o.day === selected) : view.offer;
 
   const choose = (day: number) => {
     setSelected(day);
-    window.requestAnimationFrame(() => panel.current?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "nearest" }));
+    scrollTo(panel.current, extended ? "start" : "nearest");
+  };
+  const add = (line: XmasLine) => {
+    setSent("");
+    setLines((now) => (now.some((l) => lineKey(l) === lineKey(line)) ? now : [...now, line].sort((a, b) => a.offer.day - b.offer.day)));
   };
 
   return (
     <>
-      <div className={styles.cab} role="group" aria-label="Advent calendar, December 14 to 25" id="xmas-calendar">
-        {view.doors.map((d) => (
-          <button key={d.day} type="button" className={`${styles.door} ${styles[d.state]}`} aria-expanded={selected === d.day} aria-controls="xmas-panel"
-            aria-label={`Day ${d.day}, December ${d.date}, ${doorLabel(d)}`} onClick={() => choose(d.day)}>
-            <span className={styles.tag}>
-              <span className={styles.n}>{d.day}</span>
-              <span className={styles.d}>Dec {d.date} · {d.weekday.slice(0, 3)}</span>
-            </span>
-            <span className={styles.s}>{doorLabel(d)}</span>
-          </button>
-        ))}
+      <div className={styles.cab} role="group" aria-label={extended ? "The 12 specials, all open" : "Advent calendar, December 14 to 25"} id="xmas-calendar">
+        {view.doors.map((d) => {
+          const added = lines.some((l) => l.offer.day === d.day);
+          return (
+            <button key={d.day} type="button" className={`${styles.door} ${styles[d.state]}`} aria-expanded={selected === d.day} aria-controls="xmas-panel"
+              aria-label={extended ? `Day ${d.day}: ${d.title}${added ? ", added to your request" : ""}` : `Day ${d.day}, December ${d.date}, ${doorLabel(d)}`} onClick={() => choose(d.day)}>
+              <span className={styles.tag}>
+                <span className={styles.n}>{d.day}</span>
+                {extended ? null : <span className={styles.d}>Dec {d.date} · {d.weekday.slice(0, 3)}</span>}
+              </span>
+              <span className={styles.s}>{doorLabel(d)}</span>
+              {added ? <span className={styles.added}>Added</span> : null}
+            </button>
+          );
+        })}
       </div>
       <div id="xmas-panel" ref={panel} className={styles.panel} aria-live="polite">
         {!door ? (
-          <><h2 className={styles.h2}>The first gift opens December 14</h2><p>Tap a drawer to see when it opens. Join the list below to get a reminder each morning.</p></>
+          extended
+            ? <><h2 className={styles.h2}>Open any day to see its special</h2><p>All 12 are available through December 31. Add as many as you like, then send one request.</p></>
+            : <><h2 className={styles.h2}>The first gift opens December 14</h2><p>Tap a drawer to see when it opens. Join the list below to get a reminder each morning.</p></>
         ) : door.state === "locked" ? (
           <><h2 className={styles.h2}>Day {door.day} opens December {door.date}</h2><p>This gift is a surprise until 12:00 AM ET that day.</p></>
         ) : door.state === "past" ? (
           <><p className={styles.note}>Day {door.day} · {door.weekday}, December {door.date}</p><h2 className={styles.h2}>{door.title}</h2>
             <p><strong>This offer ended December {door.date} at 11:59 PM ET.</strong></p></>
-        ) : view.offer ? (
-          <OfferPanel key={view.offer.day} offer={view.offer} preview={view.preview} />
+        ) : openOffer ? (
+          <OfferPanel key={openOffer.day} offer={openOffer} preview={view.preview} lines={lines}
+            onAdd={extended ? add : undefined} onReview={() => scrollTo(request.current, "start")} />
         ) : null}
       </div>
+
+      {extended ? (
+        <div ref={request} id="xmas-request" className={styles.request}>
+          <h2 className={styles.h2}>Your request</h2>
+          {sent ? <div className={styles.ok} role="status"><strong>{sent}</strong></div> : null}
+          {!lines.length && !sent ? <p>Nothing added yet. Open a day above and choose “Add to my request”.</p> : null}
+          {/* Stays mounted while empty so contact details survive removing a special or sending a second request. */}
+          <div hidden={!lines.length}>
+            <XmasRequestForm lines={lines} preview={view.preview} together
+              onRemove={(key) => setLines((now) => now.filter((l) => lineKey(l) !== key))}
+              onSent={(message) => { setLines([]); setSent(message); scrollTo(request.current, "start"); }} />
+          </div>
+        </div>
+      ) : null}
     </>
   );
 }
@@ -70,16 +99,25 @@ function PriceCard({ label, price, regular }: { label: string; price: number; re
   );
 }
 
-function OfferPanel({ offer, preview }: { offer: OfferView; preview: boolean }) {
-  const [area, setArea] = useState(0);
-  const [option, setOption] = useState(0);
-  const bundles = offer.bundles?.filter((b) => !b.soldOut) ?? [];
-  const [bundle, setBundle] = useState(bundles[0]?.value ?? "");
+type PanelProps = {
+  offer: OfferView; preview: boolean; lines: XmasLine[]; onReview: () => void;
+  /** Set during the extension: the special joins one shared request instead of having its own form. */
+  onAdd?: (line: XmasLine) => void;
+};
+
+function OfferPanel({ offer, preview, lines, onAdd, onReview }: PanelProps) {
+  const [choice, setChoice] = useState<XmasChoice>(() => firstChoice(offer));
+  const [error, setError] = useState("");
+  const update = (patch: Partial<XmasChoice>) => { setError(""); setChoice((now) => ({ ...now, ...patch })); };
+  const area = choice.area;
+  const setArea = (n: number) => update({ area: n });
   const areaRow = offer.areas?.[area];
+  const line = { offer, choice };
+  const added = lines.some((l) => lineKey(l) === lineKey(line));
 
   return (
     <>
-      <p className={styles.note}>Day {offer.day} · {offer.weekday}, December {offer.date}</p>
+      <p className={styles.note}>Day {offer.day}{onAdd ? " · through December 31" : ` · ${offer.weekday}, December ${offer.date}`}</p>
       <h2 className={styles.h2}>{offer.title}</h2>
       <p>{offer.subtitle}</p>
       {offer.closedNotice ? <p className={styles.notice}>{offer.closedNotice}</p> : null}
@@ -168,7 +206,20 @@ function OfferPanel({ offer, preview }: { offer: OfferView; preview: boolean }) 
         <li>{offer.finePrint}</li>
       </ul>
 
-      <RequestForm offer={offer} preview={preview} area={area} option={option} setOption={setOption} bundle={bundle} setBundle={setBundle} bundles={bundles} />
+      {onAdd ? (
+        <div className={styles.form}>
+          <ChoiceFields offer={offer} choice={choice} update={update} />
+          <div className={styles.err} role="alert">{error}</div>
+          <div className={styles.addRow}>
+            {added
+              ? <button type="button" className={styles.btn} onClick={onReview}>Added. Review my request ({lines.length})</button>
+              : <button type="button" className={styles.btn} onClick={() => { const problem = choiceProblem(offer, choice); if (problem) setError(problem); else onAdd(line); }}>Add to my request</button>}
+          </div>
+          <p className={styles.note}>{added ? "Open another day to add more, or review and send your request." : "Adding a special is not a purchase."}</p>
+        </div>
+      ) : (
+        <XmasRequestForm lines={[line]} preview={preview}><ChoiceFields offer={offer} choice={choice} update={update} /></XmasRequestForm>
+      )}
     </>
   );
 }
@@ -195,129 +246,32 @@ function AreaCard({ label, row, price }: { label: string; row: [string, number, 
   );
 }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-type FormProps = {
-  offer: OfferView; preview: boolean; area: number; option: number; setOption: (n: number) => void;
-  bundle: string; setBundle: (v: string) => void; bundles: NonNullable<OfferView["bundles"]>;
-};
-
-function RequestForm({ offer, preview, area, option, setOption, bundle, setBundle, bundles }: FormProps) {
-  const [first, setFirst] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [member, setMember] = useState<"no" | "yes">("no");
-  const [emailConsent, setEmailConsent] = useState(false);
-  const [smsConsent, setSmsConsent] = useState(false);
-  const [honeypot, setHoneypot] = useState("");
-  const [gift, setGift] = useState("");
-  const [error, setError] = useState("");
-  const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
-  const busy = useRef(false);
-  const isMember = member === "yes";
-
-  const summary = useMemo(() => {
-    if (offer.kind === "areas" && offer.areas) {
-      const row = offer.areas[area];
-      return { option: row[0], price: money2(isMember ? row[3] : row[2]) };
-    }
-    if (offer.kind === "bundles" && offer.bundlePrice) {
-      const b = bundles.find((x) => x.value === bundle);
-      return { option: b ? b.label : "none available", price: money(isMember ? offer.bundlePrice.member : offer.bundlePrice.nonmember) };
-    }
-    if (offer.kind === "vip") return { option: `new VIP Beauty Bank enrollment${gift ? `, gift: ${gift}` : ""}`, price: "from $159/mo" };
-    const o = offer.options![option] ?? offer.options![0];
-    return { option: o.label, price: money(isMember ? o.member : o.nonmember) };
-  }, [offer, area, option, bundle, bundles, gift, isMember]);
-
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (busy.current || honeypot || status === "done") return;
-    setError("");
-    if (preview) return setError("Preview only: requests are switched off on review links.");
-    if (!first.trim()) return setError("Please enter your first name.");
-    if (!EMAIL.test(email.trim())) return setError("Please enter a valid email address.");
-    if (formatUsPhoneE164(phone).length !== 12) return setError("Please enter a 10-digit US mobile number.");
-    if (offer.kind === "bundles" && !bundles.length) return setError("Every bundle is sold out. Please call us.");
-    if (offer.gifts && !gift) return setError("Please choose your travel-size gift.");
-    busy.current = true;
-    setStatus("sending");
-    try {
-      const response = await submitLeadPayload({
-        Name: first.trim(),
-        Email: email.trim(),
-        Phone: formatUsPhoneE164(phone),
-        Source: "12 Days of Christmas",
-        Status: "New",
-        "Offer Code": `XMAS26-D${String(offer.day).padStart(2, "0")}`,
-        "Treatment Interest": offer.treatmentInterest,
-        Message: `Day ${offer.day} ${offer.title} · option: ${summary.option} · member: ${isMember ? "Y" : "N"} · price shown: ${summary.price}`,
-        "SMS Consent": smsConsent,
-        "Email Consent": emailConsent,
-        "SMS Sent Status": smsConsent ? "Pending" : "Not Requested",
-        "Email Sent Status": "Pending",
-        "Page URL": window.location.href,
-        "Landing URL": "/christmas",
-        "Lead Created At": new Date().toISOString(),
-      });
-      setStatus("done");
-      try { trackLead(response, { form: "xmas", day: String(offer.day) }); } catch { /* The request has already been saved. */ }
-    } catch {
-      setStatus("idle");
-      setError(`Sorry, we couldn't send your request. Please try again, or call ${PHONE_DISPLAY}.`);
-    } finally {
-      busy.current = false;
-    }
-  }
-
-  if (status === "done") return <div className={styles.ok} role="status"><strong>{offer.successMessage}</strong></div>;
-
+/** The pick for one special: bundle, package or travel gift. Treatment areas are chosen next to their prices. */
+function ChoiceFields({ offer, choice, update }: { offer: OfferView; choice: XmasChoice; update: (patch: Partial<XmasChoice>) => void }) {
   return (
-    <form className={styles.form} onSubmit={onSubmit} noValidate aria-label={`Request Day ${offer.day}: ${offer.title}`}>
-      <h3 className={styles.h3}>Request this offer</h3>
-      <div className={styles.hp} aria-hidden="true">
-        <label htmlFor="xmas-website">Leave this blank</label>
-        <input id="xmas-website" name="website" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
-      </div>
-      <div className={styles.field}><label className={styles.label} htmlFor="xmas-first">First name</label>
-        <input id="xmas-first" className={styles.input} autoComplete="given-name" maxLength={60} value={first} onChange={(e) => setFirst(e.target.value)} /></div>
-      <div className={styles.field}><label className={styles.label} htmlFor="xmas-email">Email</label>
-        <input id="xmas-email" className={styles.input} type="email" autoComplete="email" inputMode="email" maxLength={120} value={email} onChange={(e) => setEmail(e.target.value)} /></div>
-      <div className={styles.field}><label className={styles.label} htmlFor="xmas-phone">Mobile phone</label>
-        <input id="xmas-phone" className={styles.input} type="tel" autoComplete="tel" inputMode="tel" maxLength={20} value={phone} onChange={(e) => setPhone(e.target.value)} /></div>
-      <div className={styles.field}><label className={styles.label} htmlFor="xmas-member">Membership</label>
-        <select id="xmas-member" className={styles.input} value={member} onChange={(e) => setMember(e.target.value as "no" | "yes")}>
-          <option value="no">I’m not a member yet</option><option value="yes">I’m a Harmony member</option>
-        </select></div>
+    <>
       {offer.kind === "bundles" ? (
         <div className={styles.field}><label className={styles.label} htmlFor="xmas-bundle">Bundle</label>
-          <select id="xmas-bundle" className={styles.input} value={bundle} onChange={(e) => setBundle(e.target.value)}>
-            {bundles.map((b) => <option key={b.value} value={b.value}>{b.label}</option>)}
+          <select id="xmas-bundle" className={styles.input} value={choice.bundle} onChange={(e) => update({ bundle: e.target.value })}>
+            {availableBundles(offer).map((b) => <option key={b.value} value={b.value}>{b.label}</option>)}
           </select></div>
       ) : null}
       {offer.kind === "fixed" && offer.options && offer.options.length > 1 ? (
         <div className={styles.field}><label className={styles.label} htmlFor="xmas-option">Package</label>
-          <select id="xmas-option" className={styles.input} value={option} onChange={(e) => setOption(Number(e.target.value))}>
+          <select id="xmas-option" className={styles.input} value={choice.option} onChange={(e) => update({ option: Number(e.target.value) })}>
             {offer.options.map((o, i) => <option key={o.value} value={i}>{o.label}</option>)}
           </select></div>
       ) : null}
       {offer.gifts ? (
         <div className={styles.field}><label className={styles.label} htmlFor="xmas-gift">Travel-size gift</label>
-          <select id="xmas-gift" className={styles.input} value={gift} onChange={(e) => setGift(e.target.value)}>
+          <select id="xmas-gift" className={styles.input} value={choice.gift} onChange={(e) => update({ gift: e.target.value })}>
             <option value="">Choose your gift</option>
             {offer.gifts.map((g) => (
               <optgroup key={g.brand} label={g.brand}>{g.items.map((item) => <option key={item} value={`${g.brand} ${item}`}>{item}</option>)}</optgroup>
             ))}
           </select></div>
       ) : null}
-      {offer.kind === "areas" ? <p className={styles.note}>Area: <strong>{summary.option}</strong> (change it above)</p> : null}
-      <p className={styles.note}>Price shown for you: <strong>{summary.price}</strong></p>
-      <label className={styles.chk}><input type="checkbox" checked={emailConsent} onChange={(e) => setEmailConsent(e.target.checked)} /> <span>Email me Harmony promotions. Optional.</span></label>
-      <label className={styles.chk}><input type="checkbox" checked={smsConsent} onChange={(e) => setSmsConsent(e.target.checked)} /> <span>Text me Harmony promotions. Optional. Msg &amp; data rates may apply. Reply STOP to opt out.</span></label>
-      <div className={styles.err} role="alert" aria-live="polite">{error}</div>
-      <button className={styles.btn} type="submit" disabled={status === "sending"}>{status === "sending" ? "Sending…" : "Send my request"}</button>
-      <p className={styles.note}>This is a request, not a purchase. Our team will confirm price, availability and eligibility{offer.closedNotice ? `. ${offer.closedNotice}` : " during office hours."}</p>
-      <p className={styles.note}><strong>Holiday hours:</strong> {HOLIDAY_HOURS_TEXT}. Regular hours Mon–Fri 9 AM–5 PM.</p>
-    </form>
+      {offer.kind === "areas" ? <p className={styles.note}>Area: <strong>{offer.areas![choice.area][0]}</strong> (change it above)</p> : null}
+    </>
   );
 }

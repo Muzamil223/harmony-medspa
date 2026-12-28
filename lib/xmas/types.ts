@@ -43,6 +43,8 @@ export type CalendarView = {
   openDay: number | null;
   doors: DoorView[];
   offer: OfferView | null;
+  /** All 12 offers during the Dec 26–31 extension, otherwise empty. */
+  offers: OfferView[];
   signupOpen: boolean;
   preview: boolean;
 };

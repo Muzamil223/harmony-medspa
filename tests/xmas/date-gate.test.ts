@@ -2,7 +2,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { xmasState } from "../../lib/xmas/calendar";
-import { buildCalendarView, offerForDay } from "../../lib/xmas/offers.server";
+import { buildCalendarView, extendedOffer, offerForDay } from "../../lib/xmas/offers.server";
+import { choiceProblem, firstChoice, lineKey, requestItem } from "../../lib/xmas/request";
 
 const at = (iso: string) => Date.parse(iso);
 const cases: [string, string, number | null][] = [
@@ -12,6 +13,8 @@ const cases: [string, string, number | null][] = [
   ["Dec 20 00:00 ET", "2026-12-20T00:00:00-05:00", 7],
   ["Dec 25 23:59 ET", "2026-12-25T23:59:00-05:00", 12],
   ["Dec 26 00:00 ET", "2026-12-26T00:00:00-05:00", null],
+  ["Dec 31 23:59:59 ET", "2026-12-31T23:59:59-05:00", null],
+  ["Jan 1 00:00 ET", "2027-01-01T00:00:00-05:00", null],
 ];
 
 /** Every number in the payload except day/date counters. */
@@ -117,4 +120,41 @@ test("Day 10 offers the six approved travel-size gifts, only on Day 10", () => {
   ]);
   assert.match(offerForDay(10).notes.join(" "), /Regular membership dues apply/);
   for (let day = 1; day <= 12; day++) if (day !== 10) assert.equal(offerForDay(day).gifts, undefined);
+});
+
+test("extension: every day is open Dec 26 to Dec 31 ET, and nothing before or after", () => {
+  assert.equal(xmasState(at("2026-12-25T23:59:59-05:00")).phase, "open");
+  assert.equal(xmasState(at("2026-12-26T00:00:00-05:00")).phase, "extended");
+  assert.equal(xmasState(at("2026-12-31T23:59:59-05:00")).phase, "extended");
+  assert.equal(xmasState(at("2027-01-01T00:00:00-05:00")).phase, "ended");
+
+  const open = buildCalendarView(xmasState(at("2026-12-28T12:00:00-05:00")));
+  assert.deepEqual(open.offers.map((o) => o.day), Array.from({ length: 12 }, (_, i) => i + 1));
+  assert.ok(open.doors.every((d) => d.state === "open" && d.title));
+  assert.equal(open.signupOpen, false);
+  for (const iso of ["2026-12-20T12:00:00-05:00", "2027-01-01T00:00:00-05:00"]) assert.deepEqual(buildCalendarView(xmasState(at(iso))).offers, []);
+});
+
+test("extension: prices and choices are unchanged, single-day wording is gone", () => {
+  for (let day = 1; day <= 12; day++) {
+    const was = offerForDay(day);
+    const now = extendedOffer(day);
+    for (const key of ["title", "kind", "options", "areas", "bundles", "bundlePrice", "vipTiers", "gifts", "treatmentInterest"] as const) assert.deepEqual(now[key], was[key], `day ${day} ${key}`);
+    assert.equal(now.closedNotice, undefined);
+    assert.match(now.finePrint, /through December 31, 2026, 11:59 PM ET/);
+    assert.match(now.finePrint, /valid for 365 days from purchase/);
+    assert.doesNotMatch(JSON.stringify(now), /Dec 2\d|December (1\d|2\d) only|join today|Christmas Day|Christmas Eve/, `day ${day} has old wording`);
+  }
+});
+
+test("request lines keep the message format the dashboard reads", () => {
+  const bundleOffer = extendedOffer(2);
+  const line = { offer: bundleOffer, choice: firstChoice(bundleOffer) };
+  const item = requestItem(line, true);
+  assert.equal(item["Offer Code"], "XMAS26-D02");
+  assert.match(item.Message, /^Day 2 .+ · option: .+ · member: Y · price shown: \$[\d,.]+$/);
+  const vip = extendedOffer(10);
+  assert.equal(choiceProblem(vip, firstChoice(vip)), "Please choose your travel-size gift.");
+  const laser = extendedOffer(6);
+  assert.notEqual(lineKey({ offer: laser, choice: firstChoice(laser) }), lineKey({ offer: laser, choice: { ...firstChoice(laser), area: 1 } }));
 });

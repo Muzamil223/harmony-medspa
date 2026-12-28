@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { trackXmasSignup } from "@/lib/analytics";
 import { PHONE_DISPLAY } from "@/lib/constants";
 import { submitXmasSignup } from "@/lib/submitLead";
+import type { XmasPhase } from "@/lib/xmas/calendar";
 import styles from "./Xmas.module.css";
 
 const CONSENT_VERSION = "xmas-2026-12-v1";
@@ -17,7 +18,7 @@ function toE164(raw: string) {
 }
 
 /** "Join the Christmas list": posts only to Make "12 Days Signup 2026". No Ads conversion (not a lead). */
-export default function XmasSignupForm({ preview, phase }: { preview: boolean; phase: "teaser" | "open" | "ended" }) {
+export default function XmasSignupForm({ preview, phase }: { preview: boolean; phase: XmasPhase }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");

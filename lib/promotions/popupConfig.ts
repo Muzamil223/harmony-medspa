@@ -19,7 +19,7 @@ export type PromotionPopupPhase = {
   theme: "noir";
 };
 
-/** 12 Days of Christmas 2026. Teaser until Dec 13, then "Day {n} is open" Dec 14–25, nothing from Dec 26. */
+/** 12 Days of Christmas 2026. Teaser until Dec 13, "Day {n} is open" Dec 14–25, all 12 open Dec 26–31, then nothing. */
 export const promotionPopupPhases: PromotionPopupPhase[] = [
   {
     id: "xmas-2026-teaser", startsAt: "2026-12-01T00:00:00-05:00", endsAt: "2026-12-14T00:00:00-05:00",
@@ -35,6 +35,14 @@ export const promotionPopupPhases: PromotionPopupPhase[] = [
     body: "Each gift can be requested on its day only, until 11:59 PM ET.",
     primaryCta: { label: "Open today’s gift", href: "/christmas", action: "xmas_calendar" },
     secondaryCta: { label: "Get alerts", href: "/christmas#alerts", action: "xmas_alerts" },
+    theme: "noir", image: "giftCard",
+  },
+  {
+    id: "xmas-2026-extended", startsAt: "2026-12-26T00:00:00-05:00", endsAt: "2027-01-01T00:00:00-05:00",
+    eyebrow: "12 Days of Christmas", title: "All 12 holiday specials are open",
+    body: "Missed one, or want another? Open any day and request one or several specials through December 31.",
+    primaryCta: { label: "See all 12 specials", href: "/christmas", action: "xmas_calendar" },
+    secondaryCta: { label: "Request a gift card", href: "/gift-cards", action: "gift_cards" },
     theme: "noir", image: "giftCard",
   },
 ];

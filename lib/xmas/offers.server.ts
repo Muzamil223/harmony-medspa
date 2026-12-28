@@ -6,6 +6,7 @@ import type { AreaPrice, CalendarView, OfferView } from "./types";
  * The approved 12 Days of Christmas 2026 offers (Harmony final approval, Dec 8). Server-only:
  * buildCalendarView() hands the client nothing but today's offer and the titles of past days,
  * so a future day's title or price never reaches the HTML, the RSC payload or a JS chunk.
+ * During the Dec 26–31 extension it hands over all 12.
  * LHR and IPL are copied verbatim from REF/12-days-preview.html (verified to the cent).
  */
 
@@ -98,6 +99,20 @@ export function offerForDay(day: number): OfferView {
   return { ...data, day, date: decDate(day), weekday: weekdayFor(day), successMessage: successFor(day), finePrint: finePrintFor(day) };
 }
 
+const EXTENDED_FINE_PRINT = "Available to request through December 31, 2026, 11:59 PM ET. This is a request, not a purchase; our team confirms price, availability and eligibility. You can request more than one special; each is priced separately and cannot be combined with other offers. Purchased promotional services and packages are valid for 365 days from purchase. Complimentary items while supplies last, subject to availability and provider suitability. Provider determines treatment eligibility.";
+
+/** Wording that only made sense on the offer's own day. Prices and choices never change here. */
+const EXTENDED_COPY: Record<number, Partial<Pick<OfferData, "subtitle" | "notes">>> = {
+  7: { subtitle: "Initial exam" },
+  10: { notes: ["New VIP Beauty Bank members choose one complimentary travel-size product when they join.", "Regular membership dues apply.", "While supplies last, no substitutions."] },
+  12: { subtitle: "Three treatments" },
+};
+
+/** One day's offer during the Dec 26–31 extension: same prices, no single-day wording or old closing notices. */
+export function extendedOffer(day: number): OfferView {
+  return { ...offerForDay(day), ...EXTENDED_COPY[day], closedNotice: undefined, successMessage: SUCCESS, finePrint: EXTENDED_FINE_PRINT };
+}
+
 /** Today's title only (popup and past-day doors). */
 export const offerTitle = (day: number) => OFFERS[day]?.title ?? "";
 
@@ -113,7 +128,9 @@ export function buildCalendarView(state: XmasState, preview = false): CalendarVi
     openDay: state.day,
     doors,
     offer: state.phase === "open" && state.day ? offerForDay(state.day) : null,
-    signupOpen: state.phase !== "ended",
+    offers: state.phase === "extended" ? doors.map((d) => extendedOffer(d.day)) : [],
+    // No more daily reveals to announce once every day is open.
+    signupOpen: state.phase === "teaser" || state.phase === "open",
     preview,
   };
 }

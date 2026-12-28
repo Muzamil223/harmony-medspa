@@ -1,6 +1,6 @@
 import { attributionFields, referrerSource } from "./analytics/attribution";
 import { confirmLeadResponse } from "./analytics";
-import { CONTACT_WEBHOOK_URL, GIFT_CARD_WEBHOOK_URL, LYRA_EVENT_WEBHOOK_URL, XMAS_SIGNUP_WEBHOOK_URL } from "@/lib/constants";
+import { CONTACT_WEBHOOK_URL, GIFT_CARD_WEBHOOK_URL, LYRA_EVENT_WEBHOOK_URL, XMAS_REQUEST_WEBHOOK_URL, XMAS_SIGNUP_WEBHOOK_URL } from "@/lib/constants";
 
 /**
  * Lyra event signups (Dec 2026) go to their own Make scenario, never Speed to Lead.
@@ -41,6 +41,18 @@ export async function submitXmasSignup(payload: Record<string, unknown>) {
       "UTM Content": a["UTM Content"], "UTM Term": a["UTM Term"], GCLID: a.GCLID,
       "Page URL": window.location.href, referrerSource: referrerSource(),
     }),
+  });
+  return confirmLeadResponse(response);
+}
+
+export type XmasRequestItem = { Day: number; "Offer Code": string; "Treatment Interest": string; Message: string };
+
+/** 12 Days extension: one submission, one Leads row per special in `Items` (Make "12 Days Request Reply 2026"). */
+export async function submitXmasRequest(payload: Record<string, unknown> & { Items: XmasRequestItem[] }) {
+  if (!XMAS_REQUEST_WEBHOOK_URL) throw new Error("12 Days request endpoint is not configured");
+  const response = await fetch(XMAS_REQUEST_WEBHOOK_URL, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...payload, ...attributionFields(), referrerSource: referrerSource() }),
   });
   return confirmLeadResponse(response);
 }
