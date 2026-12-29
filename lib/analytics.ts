@@ -221,6 +221,13 @@ export function trackXmasSignup(response: SuccessfulLeadResponse, parameters: Re
   if (validMeasurementId) trackingRuntime()?.event("xmas_signup", { ...parameters, send_to: validMeasurementId });
 }
 
+/** An event RSVP Make acknowledged. GA4 only: an RSVP is not an ad lead, so no Ads conversion. */
+export function trackEventRsvp(response: SuccessfulLeadResponse, parameters: Record<string, string> = {}) {
+  if (!response || !response.ok || !confirmed.has(response) || tracked.has(response)) return;
+  tracked.add(response);
+  if (validMeasurementId) trackingRuntime()?.event("event_rsvp", { ...parameters, send_to: validMeasurementId });
+}
+
 export function googleTagBootstrap() {
   return '(' + initializeAnalytics.toString() + ')(' + JSON.stringify({
     measurement: validMeasurementId, conversion: validConversionId,

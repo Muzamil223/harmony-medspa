@@ -44,6 +44,9 @@ export const INDEXABLE_ROUTES: IndexableRoute[] = [
   { path: "/gift-cards", name: "Gift Cards", priority: 0.7, changeFrequency: "monthly", lastModified: "2026-11-19", parent: "/" },
   { path: "/christmas", name: "12 Days of Christmas", priority: 0.6, changeFrequency: "daily", lastModified: "2026-12-11", parent: "/" },
 
+  // Event page: remove after Jan 15, 2027
+  { path: "/nourish-move-glow", name: "Nourish, Move & Glow", priority: 0.7, changeFrequency: "weekly", lastModified: "2026-12-29", parent: "/" },
+
   // Treatment pages
   { path: "/semaglutide", name: "Semaglutide", priority: 0.8, changeFrequency: "monthly", lastModified: "2026-10-14", schema: "treatment", parent: "/medical-weight-loss" },
   { path: "/tirzepatide", name: "Tirzepatide", priority: 0.8, changeFrequency: "monthly", lastModified: "2026-10-14", schema: "treatment", parent: "/medical-weight-loss" },

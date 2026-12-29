@@ -3,6 +3,7 @@ export const metadata = { title: { absolute: `Home | ${SITE_NAME}` }, alternates
 import HomeHero from "@/components/home/HomeHero";
 import PromotionBanner from "@/components/promotions/PromotionBanner";
 import GiftCardBonusBanner from "@/components/promotions/GiftCardBonusBanner";
+import { JanuaryHomeBand } from "@/components/promotions/JanuaryOffers";
 import HomeOffers, { HomeOfferBand } from "@/components/home/HomeOffers";
 import {
   HomeAbout,
@@ -29,6 +30,7 @@ export default function Home() {
 
       <HomeHero />
       <GiftCardBonusBanner showChristmasLink />
+      <JanuaryHomeBand />
       <PromotionBanner />
       <HomeOfferBand />
       <HomeAbout />

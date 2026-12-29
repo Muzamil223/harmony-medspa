@@ -8,7 +8,7 @@ import { useGiftCardBonusActive } from "@/lib/promotions/useGiftCardBonusActive"
 import styles from "./GiftCardBonusBar.module.css";
 
 /** Paid landing pages and pages with their own mobile call bar keep the screen; /gift-cards is where the bar points. */
-const HIDDEN = ["/landing", "/landing-v1", "/daxxify", "/lyra", "/gift-cards", "/glo2facials", "/membership", "/christmas", "/offer-test-fixture", "/unsubscribe"];
+const HIDDEN = ["/landing", "/landing-v1", "/daxxify", "/lyra", "/nourish-move-glow", "/gift-cards", "/glo2facials", "/membership", "/christmas", "/offer-test-fixture", "/unsubscribe"];
 const DISMISS_KEY = "harmony_gc_bar_dismissed_2026_12";
 
 const noSubscribe = () => () => {};
