@@ -149,8 +149,8 @@ export default function NourishRsvpForm() {
       </div>
       <div className={styles.pair}>
         <div className={styles.field}>
-          <label htmlFor="nmg-phone">Mobile phone <span>(optional)</span></label>
-          <input id="nmg-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={20} value={phone} onChange={(e) => setPhone(e.target.value)} {...invalid("phone")} />
+          <label htmlFor="nmg-phone">Mobile phone <span>{smsConsent ? "(required)" : "(optional)"}</span></label>
+          <input id="nmg-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={20} aria-required={smsConsent} value={phone} onChange={(e) => setPhone(e.target.value)} {...invalid("phone")} />
         </div>
         <div className={styles.field}>
           <label htmlFor="nmg-party">Attending</label>
