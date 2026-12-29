@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import type { Metadata } from "next";
 import { CalendarDays, MapPin, Phone } from "lucide-react";
 import NourishRsvpForm from "@/components/events/NourishRsvpForm";
@@ -11,6 +11,9 @@ import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/constants";
 import { NMG_ENDS_AT, NMG_NAME, NMG_PACKAGES, NMG_PATH, NMG_STARTS_AT } from "@/lib/events/nourishMoveGlow";
 import { displayFont } from "@/lib/fonts";
 import { openGraphFor } from "@/lib/seo/metadata";
+import ashley from "@/public/images/events/nourish-2027/ashley-mcintyre.jpg";
+import elevatedPlateLogo from "@/public/images/events/nourish-2027/elevated-plate-logo.png";
+import jessica from "@/public/images/events/nourish-2027/jessica-simone.jpg";
 import storefront from "@/public/images/office/december-2026/harmony-storefront-arches.jpg";
 import styles from "@/components/events/Nourish.module.css";
 
@@ -29,15 +32,15 @@ export const metadata: Metadata = {
 const PHONE_HREF = `tel:+1${PHONE_TEL}`;
 const MAP_URL = "https://www.google.com/maps/search/?api=1&query=Harmony+Med+Spa+2184+Gulf+Gate+Dr+Sarasota+FL+34231";
 
-type Speaker = { name: string; credentials: string; practice: string; photo: string | null; topic: string; text: string };
+type Speaker = { name: string; credentials: string; practice: string; photo: StaticImageData; topic: string; text: string };
 const SPEAKERS: Speaker[] = [
   {
-    name: "Ashley McIntyre", credentials: "CNS, LDN", practice: "The Elevated Plate", photo: null,
+    name: "Ashley McIntyre", credentials: "CNS, LDN", practice: "The Elevated Plate", photo: ashley,
     topic: "Eating for the body you have now",
     text: "How a nutrition plan is built around your health history, lab results and daily routine, including during perimenopause and after menopause.",
   },
   {
-    name: "Jessica Simone", credentials: "MSN, AGNP-C", practice: "Harmony Med Spa", photo: "/images/providers/jessica-simone.jpg",
+    name: "Jessica Simone", credentials: "MSN, AGNP-C", practice: "Harmony Med Spa", photo: jessica,
     topic: "When medical support makes sense",
     text: "Metabolic health, hormone optimization and individualized medical weight management, and when it helps to see a medical provider.",
   },
@@ -62,15 +65,16 @@ const eventSchema = {
   performer: SPEAKERS.map((s) => ({ "@type": "Person", name: s.name })),
 };
 
-const initials = (name: string) => name.split(" ").map((part) => part[0]).join("");
-
 export default function NourishMoveGlowPage() {
   return (
     <div className={`${styles.root} ${displayFont.variable}`} data-landing-root>
       <JsonLd data={eventSchema} />
       <a className={styles.skip} href="#main">Skip to main content</a>
       <header className={styles.header}>
-        <Link href="/" className={styles.logo}><Image src="/images/logo-transparent.png" alt="Harmony Med Spa home" width={150} height={50} priority /></Link>
+        <div className={styles.brands}>
+          <Link href="/" className={styles.logo}><Image src="/images/logo-transparent.png" alt="Harmony Med Spa home" width={150} height={50} priority /></Link>
+          <Image className={styles.partnerLogo} src={elevatedPlateLogo} alt="The Elevated Plate" sizes="72px" priority />
+        </div>
         <TrackedCall href={PHONE_HREF} className={styles.headerCall} placement="header" ariaLabel={`Call ${PHONE_DISPLAY}`}><Phone size={16} aria-hidden="true" /> {PHONE_DISPLAY}</TrackedCall>
       </header>
 
@@ -84,6 +88,14 @@ export default function NourishMoveGlowPage() {
               <p className={styles.collab}>In collaboration with The Elevated Plate</p>
               <p className={styles.dateBand}><span>Friday, January 15, 2027</span><span>5–7 PM</span></p>
               <p className={styles.place}>Harmony Med Spa, Sarasota</p>
+              <ul className={styles.hosts} aria-label="Your hosts">
+                {SPEAKERS.map((s) => (
+                  <li key={s.name}>
+                    <Image src={s.photo} alt="" sizes="96px" priority />
+                    <span><strong>{s.name}</strong>{s.practice}</span>
+                  </li>
+                ))}
+              </ul>
               <p className={styles.lead}>Join Ashley McIntyre and Jessica Simone for a free evening on nutrition, hormone health, and when it helps to see a medical provider about your weight.</p>
               <a className={styles.jump} href="#rsvp">RSVP for January 15</a>
             </div>
@@ -97,7 +109,7 @@ export default function NourishMoveGlowPage() {
             {SPEAKERS.map((s) => (
               <article key={s.name} className={styles.speaker}>
                 <div className={styles.portrait}>
-                  {s.photo ? <Image src={s.photo} alt={`${s.name}, ${s.credentials}`} fill sizes="(max-width: 700px) 120px, 200px" /> : <span aria-hidden="true">{initials(s.name)}</span>}
+                  <Image src={s.photo} alt={`${s.name}, ${s.credentials}`} fill placeholder="blur" sizes="(max-width: 620px) 128px, 230px" />
                 </div>
                 <div>
                   <h3>{s.topic}</h3>
@@ -125,6 +137,11 @@ export default function NourishMoveGlowPage() {
         ) : null}
 
         <section className={styles.visit} aria-labelledby="visit-title">
+          <svg className={styles.wave} viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path d="M0 74C250 4 470 18 760 62s480 44 680-30V114H0Z" fill="#7fb547" />
+            <path d="M0 88C250 18 470 30 760 74s480 40 680-26V114H0Z" fill="#3c7520" />
+            <path d="M0 100C250 32 470 44 760 86s480 36 680-20v54H0Z" fill="#063a60" />
+          </svg>
           <div className={styles.visitInner}>
             <div>
               <h2 id="visit-title">Where to find us</h2>
