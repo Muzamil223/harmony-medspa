@@ -34,8 +34,9 @@ export const ONLINE_BOOKING_URL =
 export const CONTACT_WEBHOOK_URL = "https://hook.us2.make.com/mj8bga3ohgj6l7l0fe35f1mqktlfob7a";
 // Lyra Event Signup (Dec 2026), Make scenario 7355260. Set in Vercel/.env.local; never Speed to Lead.
 export const LYRA_EVENT_WEBHOOK_URL = process.env.NEXT_PUBLIC_LYRA_EVENT_WEBHOOK_URL?.trim() || "";
-// Nourish, Move & Glow RSVP (Jan 15, 2027): its own Make scenario, never Speed to Lead. Set in Vercel/.env.local.
-export const NMG_EVENT_WEBHOOK_URL = process.env.NEXT_PUBLIC_NMG_EVENT_WEBHOOK_URL?.trim() || "";
+// Nourish, Move & Glow RSVP (Jan 15, 2027): Make scenario 7636258, never Speed to Lead. The env value, when set, wins.
+export const NMG_EVENT_WEBHOOK_URL =
+  process.env.NEXT_PUBLIC_NMG_EVENT_WEBHOOK_URL?.trim() || "https://hook.us2.make.com/sjjyscwho2pza53nbjlg3q51c3ti84up";
 // 12 Days of Christmas signup (Dec 2026), Make scenario 7386262 "12 Days Signup 2026". Set in Vercel; never Speed to Lead.
 export const XMAS_SIGNUP_WEBHOOK_URL = process.env.NEXT_PUBLIC_XMAS_SIGNUP_WEBHOOK_URL?.trim() || "";
 // 12 Days extension (Dec 26–31, 2026): one request, several specials. Make "12 Days Request Reply 2026"
