@@ -12,6 +12,7 @@ import { Search } from "lucide-react";
 import SiteHeader from "@/components/layout/SiteHeader";
 import HeroMedia from "@/components/layout/HeroMedia";
 import SiteFooter from "@/components/layout/SiteFooter";
+import { JanuaryServiceNote } from "@/components/promotions/JanuaryOffers";
 import ServicePricing from "@/components/pricing/ServicePricing";
 import TypewriterText from "@/components/ui/TypewriterText";
 import RouteSchema from "@/components/seo/RouteSchema";
@@ -141,7 +142,7 @@ export default function HormoneReplacementTherapyPage() {
         </aside>
       </section>
 
-      <ServicePricing path="/hormone-replacement-therapy" />
+      <ServicePricing path="/hormone-replacement-therapy" note={<JanuaryServiceNote id="hormone" />} />
 
       <SiteFooter />
     </main>

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -33,7 +34,7 @@ function activePhase(): PromotionPopupPhase | null {
 function dismissed(id: string) { try { return sessionStorage.getItem(dismissKey(id)) === "1"; } catch { return false; } }
 function rememberDismissed(id: string) { try { sessionStorage.setItem(dismissKey(id), "1"); } catch { /* may show again */ } }
 
-/** Config-driven promotion popup (12 Days of Christmas 2026). One dismissal per phase, per session. */
+/** Config-driven promotion popup (12 Days of Christmas 2026, January specials 2027). One dismissal per phase, per session. */
 export default function PromotionPopup() {
   const pathname = usePathname() ?? "";
   if (popupExcluded(pathname)) return null;
@@ -94,7 +95,9 @@ function PromotionDialog({ pathname }: { pathname: string }) {
     >
       <div className={styles.layout}>
         <div className={`${styles.photo} ${phase.image === "giftCard" ? styles.photoCard : ""}`}>
-          <OfferImage slot={phase.image ?? "provider"} sizes="(max-width: 760px) 1px, 320px" className={styles.photoInner} />
+          {phase.photo
+            ? <Image src={phase.photo.src} alt={phase.photo.alt} fill sizes="(max-width: 760px) 1px, 320px" style={{ objectFit: "cover" }} />
+            : <OfferImage slot={phase.image ?? "provider"} sizes="(max-width: 760px) 1px, 320px" className={styles.photoInner} />}
         </div>
         <div className={`${styles.body} ${noir.grain}`}>
           <button type="button" className={styles.close} onClick={close} aria-label="Close">

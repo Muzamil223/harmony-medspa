@@ -12,6 +12,7 @@ import { Search } from "lucide-react";
 import SiteHeader from "@/components/layout/SiteHeader";
 import HeroMedia from "@/components/layout/HeroMedia";
 import SiteFooter from "@/components/layout/SiteFooter";
+import { JanuaryServiceNote } from "@/components/promotions/JanuaryOffers";
 import ServicePricing from "@/components/pricing/ServicePricing";
 import TypewriterText from "@/components/ui/TypewriterText";
 import RouteSchema from "@/components/seo/RouteSchema";
@@ -219,7 +220,7 @@ export default function MedicalWeightLossPage() {
         </aside>
       </section>
 
-      <ServicePricing path="/medical-weight-loss" />
+      <ServicePricing path="/medical-weight-loss" note={<JanuaryServiceNote id="weightLoss" />} />
 
       <SiteFooter />
     </main>

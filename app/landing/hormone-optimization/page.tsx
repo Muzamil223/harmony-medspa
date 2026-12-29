@@ -3,8 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import {
-  FAQ, FinalCta, Hero, LandingShell, LeadForm, Providers, SectionHead, StepTimeline, TrustStrip,
+  FAQ, FinalCta, FORM_ID, Hero, LandingShell, Providers, SectionHead, StepTimeline, TrustStrip,
 } from "@/components/landing/november/blocks";
+import { JanuaryHeroPrice, JanuaryLandingOffer, JanuaryLeadForm } from "@/components/promotions/JanuaryOffers";
 import styles from "@/components/landing/november/November.module.css";
 import { hormoneOffer } from "@/lib/data/novemberOffers";
 
@@ -67,12 +68,15 @@ export default async function HormoneOptimizationLandingPage({ searchParams }: {
         eyebrow="Hormone Optimization · Sarasota"
         title={hero.title}
         sub={hero.sub}
-        badge={null}
+        badge={<JanuaryHeroPrice id="hormone" />}
         primaryLabel="Book a Consultation"
         image="/images/office/october-2026/wellness-blood-pressure-check.jpg"
         imageAlt="A patient relaxing during a wellness check in a Harmony Med Spa treatment room"
         form={(
-          <LeadForm
+          <JanuaryLeadForm
+            id="hormone"
+            formId={`${FORM_ID}-form`}
+            variant="soft"
             source="Hormone Optimization Landing Page"
             treatmentInterest={hormoneOffer.treatmentInterest}
             landingUrl={pageUrl}
@@ -80,12 +84,15 @@ export default async function HormoneOptimizationLandingPage({ searchParams }: {
             heading="Book a consultation."
             subheading="Share the best way to reach you. Our Sarasota team will call to schedule your visit."
             submitLabel="Book a Consultation"
-            options={[hormoneOffer.treatmentInterest, "Not sure — I’d like guidance"]}
+            ariaLabel="Hormone Optimization consultation request"
+            treatmentOptions={[hormoneOffer.treatmentInterest, "Not sure — I’d like guidance"]}
           />
         )}
       />
 
       <TrustStrip />
+
+      <JanuaryLandingOffer id="hormone" formId={FORM_ID} />
 
       <section className={styles.section} aria-labelledby="symptoms-title">
         <SectionHead eyebrow="Does this sound familiar?" title="Symptoms worth a closer look" id="symptoms-title" />

@@ -3,7 +3,7 @@ import MobileCallBar from "@/components/ui/MobileCallBar";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, ClipboardCheck, MapPin, Phone, ShieldCheck, Stethoscope } from "lucide-react";
-import WeightLossForm from "@/components/landing/WeightLossForm";
+import { JanuaryHeroPrice, JanuaryLandingOffer, JanuaryLeadForm } from "@/components/promotions/JanuaryOffers";
 import PoweredByCodeSquad from "@/components/layout/PoweredByCodeSquad";
 import { ADDRESS_LINE_1, ADDRESS_LINE_2, PHONE_DISPLAY, PHONE_TEL } from "@/lib/constants";
 import { CONSULTATION_OFFER, consultationPriceLabel, consultationPricingAnswer, HAS_CONSULTATION_OFFER, MONTHLY_SPECIALS, OFFERS_ACTIVE } from "@/lib/data/landingOffers";
@@ -101,11 +101,13 @@ export default function MedicalWeightLossLandingPage() {
             <div className={styles.heroCopy}>
               <p className={styles.eyebrow}>Medical weight loss · Sarasota</p>
               <h1 id="hero-heading">A weight-loss plan built around your biology—not a template.</h1>
+              <JanuaryHeroPrice id="weightLoss" className={styles.offerStrip} labelClassName={styles.offerLabel}>
               <p className={styles.offerStrip}>
                 <span className={styles.offerLabel}>{HAS_CONSULTATION_OFFER ? "Offer" : "Next step"}</span>
                 <span>{CONSULTATION_OFFER}</span>
                 {consultationPriceLabel ? <strong>{consultationPriceLabel}</strong> : null}
               </p>
+              </JanuaryHeroPrice>
               <div className={styles.heroLinks}>
                 <a className={styles.primaryCta} href="#consultation">Request a consultation <ArrowRight size={17} aria-hidden="true" /></a>
                 <div className={styles.callBlock}>
@@ -119,7 +121,7 @@ export default function MedicalWeightLossLandingPage() {
           </div>
 
           <div className={styles.formColumn} id="consultation">
-            <WeightLossForm id="consultation-form" fields="essential" />
+            <JanuaryLeadForm id="weightLoss" formId="consultation-form" fields="essential" />
           </div>
         </section>
 
@@ -135,6 +137,8 @@ export default function MedicalWeightLossLandingPage() {
             </div>
           ))}
         </section>
+
+        <JanuaryLandingOffer id="weightLoss" formId="consultation" />
 
         {OFFERS_ACTIVE ? (
           <section className={styles.specialsSection} aria-labelledby="specials-heading">
