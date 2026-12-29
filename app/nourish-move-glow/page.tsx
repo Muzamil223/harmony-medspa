@@ -1,0 +1,148 @@
+import Link from "next/link";
+import Image from "next/image";
+import type { Metadata } from "next";
+import { CalendarDays, MapPin, Phone } from "lucide-react";
+import NourishRsvpForm from "@/components/events/NourishRsvpForm";
+import LeafSpray from "@/components/events/LeafSpray";
+import PoweredByCodeSquad from "@/components/layout/PoweredByCodeSquad";
+import { TrackedCall } from "@/components/landing/november/client";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/constants";
+import { NMG_ENDS_AT, NMG_NAME, NMG_PACKAGES, NMG_PATH, NMG_STARTS_AT } from "@/lib/events/nourishMoveGlow";
+import { displayFont } from "@/lib/fonts";
+import { openGraphFor } from "@/lib/seo/metadata";
+import storefront from "@/public/images/office/december-2026/harmony-storefront-arches.jpg";
+import styles from "@/components/events/Nourish.module.css";
+
+/*
+ * RSVP page for Nourish, Move & Glow (Fri Jan 15, 2027). Colours follow the client's flyer: navy, green, white.
+ * RSVPs post only to the event's own Make scenario. The popup and the gift card bar skip this path.
+ */
+export const metadata: Metadata = {
+  title: "Nourish, Move & Glow | Free Event Jan 15",
+  description:
+    "Free evening at Harmony Med Spa in Sarasota with The Elevated Plate. Friday, January 15, 2027, 5–7 PM. Nutrition, hormone health and medical weight management. RSVP online.",
+  alternates: { canonical: NMG_PATH },
+  openGraph: openGraphFor(NMG_PATH, { title: "Nourish, Move & Glow at Harmony Med Spa, January 15" }),
+};
+
+const PHONE_HREF = `tel:+1${PHONE_TEL}`;
+const MAP_URL = "https://www.google.com/maps/search/?api=1&query=Harmony+Med+Spa+2184+Gulf+Gate+Dr+Sarasota+FL+34231";
+
+type Speaker = { name: string; credentials: string; practice: string; photo: string | null; topic: string; text: string };
+const SPEAKERS: Speaker[] = [
+  {
+    name: "Ashley McIntyre", credentials: "CNS, LDN", practice: "The Elevated Plate", photo: null,
+    topic: "Eating for the body you have now",
+    text: "How a nutrition plan is built around your health history, lab results and daily routine, including during perimenopause and after menopause.",
+  },
+  {
+    name: "Jessica Simone", credentials: "MSN, AGNP-C", practice: "Harmony Med Spa", photo: "/images/providers/jessica-simone.jpg",
+    topic: "When medical support makes sense",
+    text: "Metabolic health, hormone optimization and individualized medical weight management, and when it helps to see a medical provider.",
+  },
+];
+
+const eventSchema = {
+  "@context": "https://schema.org",
+  "@type": "Event",
+  name: `${NMG_NAME} with Harmony Med Spa & The Elevated Plate`,
+  startDate: NMG_STARTS_AT,
+  endDate: NMG_ENDS_AT,
+  eventStatus: "https://schema.org/EventScheduled",
+  eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+  isAccessibleForFree: true,
+  url: `https://www.harmonymedspafl.com${NMG_PATH}`,
+  description: "A free evening on nutrition, hormone health and medical weight management.",
+  location: {
+    "@type": "Place", name: "Harmony Med Spa",
+    address: { "@type": "PostalAddress", streetAddress: "2184 Gulf Gate Dr., Unit B", addressLocality: "Sarasota", addressRegion: "FL", postalCode: "34231", addressCountry: "US" },
+  },
+  organizer: { "@type": "Organization", name: "Harmony Med Spa", url: "https://www.harmonymedspafl.com" },
+  performer: SPEAKERS.map((s) => ({ "@type": "Person", name: s.name })),
+};
+
+const initials = (name: string) => name.split(" ").map((part) => part[0]).join("");
+
+export default function NourishMoveGlowPage() {
+  return (
+    <div className={`${styles.root} ${displayFont.variable}`} data-landing-root>
+      <JsonLd data={eventSchema} />
+      <a className={styles.skip} href="#main">Skip to main content</a>
+      <header className={styles.header}>
+        <Link href="/" className={styles.logo}><Image src="/images/logo-transparent.png" alt="Harmony Med Spa home" width={150} height={50} priority /></Link>
+        <TrackedCall href={PHONE_HREF} className={styles.headerCall} placement="header" ariaLabel={`Call ${PHONE_DISPLAY}`}><Phone size={16} aria-hidden="true" /> {PHONE_DISPLAY}</TrackedCall>
+      </header>
+
+      <main id="main">
+        <section className={styles.hero} aria-labelledby="nmg-title">
+          <LeafSpray className={styles.leafTop} />
+          <LeafSpray className={styles.leafBottom} />
+          <div className={styles.heroGrid}>
+            <div className={styles.heroCopy}>
+              <h1 id="nmg-title">Nourish, Move &amp; Glow</h1>
+              <p className={styles.collab}>In collaboration with The Elevated Plate</p>
+              <p className={styles.dateBand}><span>Friday, January 15, 2027</span><span>5–7 PM</span></p>
+              <p className={styles.place}>Harmony Med Spa, Sarasota</p>
+              <p className={styles.lead}>Join Ashley McIntyre and Jessica Simone for a free evening on nutrition, hormone health, and when it helps to see a medical provider about your weight.</p>
+              <a className={styles.jump} href="#rsvp">RSVP for January 15</a>
+            </div>
+            <div className={styles.formCard} id="rsvp"><NourishRsvpForm /></div>
+          </div>
+        </section>
+
+        <section className={styles.speakers} aria-labelledby="speakers-title">
+          <h2 id="speakers-title">Two specialists, one conversation about your health</h2>
+          <div className={styles.speakerList}>
+            {SPEAKERS.map((s) => (
+              <article key={s.name} className={styles.speaker}>
+                <div className={styles.portrait}>
+                  {s.photo ? <Image src={s.photo} alt={`${s.name}, ${s.credentials}`} fill sizes="(max-width: 700px) 120px, 200px" /> : <span aria-hidden="true">{initials(s.name)}</span>}
+                </div>
+                <div>
+                  <h3>{s.topic}</h3>
+                  <p>{s.text}</p>
+                  <p className={styles.byline}><strong>{s.name}, {s.credentials}</strong><br />{s.practice}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {NMG_PACKAGES.length ? (
+          <section className={styles.packages} aria-labelledby="packages-title">
+            <h2 id="packages-title">Event packages</h2>
+            <ul>
+              {NMG_PACKAGES.map((p) => (
+                <li key={p.name}>
+                  <h3>{p.name}</h3>
+                  {p.price ? <p className={styles.price}>{p.price}</p> : null}
+                  <ul>{p.details.map((d) => <li key={d}>{d}</li>)}</ul>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        <section className={styles.visit} aria-labelledby="visit-title">
+          <div className={styles.visitInner}>
+            <div>
+              <h2 id="visit-title">Where to find us</h2>
+              <p className={styles.visitLine}><MapPin size={20} aria-hidden="true" /><span>2184 Gulf Gate Dr., Unit B<br />Sarasota, FL 34231<br /><a href={MAP_URL} target="_blank" rel="noopener noreferrer">Get directions</a></span></p>
+              <p className={styles.visitLine}><CalendarDays size={20} aria-hidden="true" /><span>Friday, January 15, 5–7 PM</span></p>
+              <p className={styles.visitLine}><Phone size={20} aria-hidden="true" /><span>Questions about the event?<br /><TrackedCall href={PHONE_HREF} placement="visit">{PHONE_DISPLAY}</TrackedCall></span></p>
+              <a className={styles.visitCta} href="#rsvp">RSVP for January 15</a>
+            </div>
+            <figure><Image src={storefront} alt="Harmony Med Spa storefront in Gulf Gate, Sarasota" fill placeholder="blur" sizes="(max-width: 900px) 100vw, 560px" /></figure>
+          </div>
+        </section>
+      </main>
+
+      <footer className={styles.footer}>
+        <p>This event is educational. Individual treatment decisions require a separate clinical evaluation. Treatments require provider approval, and eligibility is determined at consultation.</p>
+        <p>© {new Date().getFullYear()} Harmony Med Spa. <Link href="/privacy-policy">Privacy Policy</Link></p>
+        <PoweredByCodeSquad className="mt-3" />
+      </footer>
+    </div>
+  );
+}
