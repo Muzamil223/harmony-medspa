@@ -54,31 +54,28 @@ export default function TestimonialsPage() {
         <h1><TypewriterText text="testimonials" letterDelay={110} caret ignoreReducedMotion /></h1>
       </section>
 
-      <section
-        className="mx-auto my-0 w-[min(100%_-_48px,1100px)] pt-[92px] max-[720px]:w-[min(100%_-_32px,640px)] max-[720px]:pt-[56px]"
-        aria-labelledby="testimonial-videos-title"
-      >
-        <h2 id="testimonial-videos-title" className="mt-0 mb-[14px] text-center text-[length:29px] leading-[1.1] font-thin text-[#ebb35a] max-[720px]:text-[length:24px]">
-          Watch Their Stories
-        </h2>
-        <p className="mx-auto mt-0 mb-[40px] max-w-[640px] text-center text-[length:18px] leading-[1.7] text-[#4f5966] max-[720px]:text-[length:16px]">
-          Hear from Bette and Selenia in their own words, and meet Jessica, the owner of Harmony Med Spa.
-        </p>
-        <TestimonialVideos />
-        <div className="mt-[44px] flex flex-col items-center gap-[18px] text-center">
-          <p className="m-0 text-[length:18px] leading-[1.6] text-[#4f5966] max-[720px]:text-[length:16px]">
-            Get to know us even more on Instagram.
+      <section className="bg-[#faf6ee] py-[84px] max-[720px]:py-[52px]" aria-labelledby="testimonial-videos-title">
+        <div className="mx-auto w-[min(100%_-_48px,1020px)] max-[720px]:w-[min(100%_-_32px,640px)]">
+          <h2 id="testimonial-videos-title" className="mt-0 mb-[14px] text-center text-[length:38px] leading-[1.15] font-normal text-[#1f2933] max-[720px]:text-[length:30px]">
+            Watch Their Stories
+          </h2>
+          <p className="mx-auto mt-0 mb-[40px] max-w-[620px] text-center text-[length:18px] leading-[1.6] font-normal text-[#3c4652] max-[720px]:mb-[30px] max-[720px]:text-[length:17px]">
+            Hear from Bette and Selenia in their own words, and meet Jessica, the owner of Harmony Med Spa.
           </p>
-          <a
-            className="inline-flex min-h-[52px] items-center gap-[10px] rounded-[8px] bg-[#1f2933] px-[26px] text-[length:17px] text-[#fff] transition-colors hover:bg-[#000] focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[var(--gold)]"
-            href={INSTAGRAM_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Instagram size={20} aria-hidden="true" />
-            Follow @harmony_medspafl
-          </a>
-          <p className="m-0 text-[length:14px] text-[#6b7480]">Individual experiences and results vary.</p>
+          <TestimonialVideos />
+          <div className="mt-[52px] text-center">
+            <p className="mt-0 mb-[18px] text-[length:22px] leading-[1.4] font-medium text-[#1f2933]">Get to know us even more on Instagram</p>
+            <a
+              className="inline-flex min-h-[56px] items-center gap-[12px] rounded-full bg-[#1f2933] px-[32px] text-[length:18px] font-medium text-[#fff] transition-colors hover:bg-[#000] focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[var(--gold)]"
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Instagram size={24} aria-hidden="true" />
+              Follow @harmony_medspafl
+            </a>
+            <p className="mt-[24px] mb-0 text-[length:14px] text-[#5b6672]">Individual experiences and results vary.</p>
+          </div>
         </div>
       </section>
 
