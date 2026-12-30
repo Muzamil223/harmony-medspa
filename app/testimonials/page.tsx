@@ -2,11 +2,13 @@ export const metadata = { title: "Testimonials", alternates: { canonical: "/test
 
 import Image from "next/image";
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { Instagram, Search } from "lucide-react";
 import SiteHeader from "@/components/layout/SiteHeader";
 import HeroMedia from "@/components/layout/HeroMedia";
 import SiteFooter from "@/components/layout/SiteFooter";
+import TestimonialVideos from "@/components/testimonials/TestimonialVideos";
 import TypewriterText from "@/components/ui/TypewriterText";
+import { INSTAGRAM_URL } from "@/lib/constants";
 import { openGraphFor } from "@/lib/seo/metadata";
 
 const testimonials = [
@@ -50,6 +52,31 @@ export default function TestimonialsPage() {
       <section className="testimonials-hero has-media grid [place-items:center] min-h-[341px] [background:linear-gradient(rgba(0,0,0,0.62),rgba(0,0,0,0.62)),radial-gradient(circle_at_22%_38%,rgba(255,255,255,0.08),transparent_18%),radial-gradient(circle_at_70%_42%,rgba(255,255,255,0.06),transparent_24%),repeating-linear-gradient(29deg,rgba(255,255,255,0.025)_0_2px,transparent_2px_9px),linear-gradient(135deg,#252525,#101010_52%,#242424)] [&_h1]:m-0 [&_h1]:text-[var(--gold)] [&_h1]:text-[length:clamp(44px,3.5vw,58px)] [&_h1]:leading-[1] [&_h1]:font-thin max-[720px]:min-h-[230px]">
         <HeroMedia path="/testimonials" />
         <h1><TypewriterText text="testimonials" letterDelay={110} caret ignoreReducedMotion /></h1>
+      </section>
+
+      <section className="bg-[#faf6ee] py-[84px] max-[720px]:py-[52px]" aria-labelledby="testimonial-videos-title">
+        <div className="mx-auto w-[min(100%_-_48px,1020px)] max-[720px]:w-[min(100%_-_32px,640px)]">
+          <h2 id="testimonial-videos-title" className="mt-0 mb-[14px] text-center text-[length:38px] leading-[1.15] font-normal text-[#1f2933] max-[720px]:text-[length:30px]">
+            Watch Their Stories
+          </h2>
+          <p className="mx-auto mt-0 mb-[40px] max-w-[620px] text-center text-[length:18px] leading-[1.6] font-normal text-[#3c4652] max-[720px]:mb-[30px] max-[720px]:text-[length:17px]">
+            Hear from Bette and Selenia in their own words, and meet Jessica, the owner of Harmony Med Spa.
+          </p>
+          <TestimonialVideos />
+          <div className="mt-[52px] text-center">
+            <p className="mt-0 mb-[18px] text-[length:22px] leading-[1.4] font-medium text-[#1f2933]">Get to know us even more on Instagram</p>
+            <a
+              className="inline-flex min-h-[56px] items-center gap-[12px] rounded-full bg-[#1f2933] px-[32px] text-[length:18px] font-medium text-[#fff] transition-colors hover:bg-[#000] focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[var(--gold)]"
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Instagram size={24} aria-hidden="true" />
+              Follow @harmony_medspafl
+            </a>
+            <p className="mt-[24px] mb-0 text-[length:14px] text-[#5b6672]">Individual experiences and results vary.</p>
+          </div>
+        </div>
       </section>
 
       <section className="testimonials-content grid grid-cols-[minmax(0,820px)_390px] gap-[90px] w-[min(100%_-_48px,1300px)] my-0 mx-auto pt-[108px] pb-[142px] px-0 max-[1050px]:grid-cols-[minmax(0,680px)] max-[1050px]:justify-center max-[1050px]:gap-[46px] max-[1050px]:pt-[76px] max-[720px]:w-[min(100%_-_32px,640px)] max-[720px]:pt-[56px] max-[720px]:pb-[76px] max-[720px]:px-0">
