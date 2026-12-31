@@ -1,6 +1,7 @@
 export const metadata = { title: { absolute: `Home | ${SITE_NAME}` }, alternates: { canonical: "/" }, openGraph: openGraphFor("/", { title: `${SITE_NAME} | Sarasota, FL` }) };
 
 import HomeHero from "@/components/home/HomeHero";
+import { HomeEventBand, HomeEventNotice } from "@/components/events/EventFeature";
 import PromotionBanner from "@/components/promotions/PromotionBanner";
 import GiftCardBonusBanner from "@/components/promotions/GiftCardBonusBanner";
 import { JanuaryHomeBand } from "@/components/promotions/JanuaryOffers";
@@ -28,8 +29,9 @@ export default function Home() {
     <main className={`${displayFont.variable} ${styles.home}`}>
       <SiteHeader className="site-header" homeHref="#home" />
 
-      <HomeHero />
+      <HomeHero notice={<HomeEventNotice />} />
       <GiftCardBonusBanner showChristmasLink />
+      <HomeEventBand />
       <JanuaryHomeBand />
       <PromotionBanner />
       <HomeOfferBand />

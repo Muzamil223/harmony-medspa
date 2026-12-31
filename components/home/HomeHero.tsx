@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import TypewriterText from "@/components/ui/TypewriterText";
 import { ONLINE_BOOKING_URL } from "@/lib/constants";
@@ -81,7 +81,8 @@ function RotatingPhrase({ onNext }: { onNext: () => void }) {
   return <span className={styles.typed}>{phrases[index].slice(0, shown)}</span>;
 }
 
-export default function HomeHero() {
+/** `notice` sits under the buttons, e.g. an upcoming event. */
+export default function HomeHero({ notice }: { notice?: ReactNode }) {
   const [active, setActive] = useState(0);
   const nextSlide = useCallback(() => setActive((current) => (current + 1) % slides.length), []);
 
@@ -118,6 +119,7 @@ export default function HomeHero() {
             Explore Treatments
           </Link>
         </div>
+        {notice}
       </div>
     </section>
   );
