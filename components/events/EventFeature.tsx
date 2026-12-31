@@ -49,14 +49,3 @@ export async function HomeEventBand() {
   await connection();
   return nmgFeatured() ? <EventFeature /> : null;
 }
-
-/** One-line event link inside the homepage hero, on the same dates. */
-export async function HomeEventNotice() {
-  await connection();
-  if (!nmgFeatured()) return null;
-  return (
-    <Link href={NMG_PATH} className={styles.notice}>
-      <strong>January 15</strong><span>{NMG_NAME}, a free wellness evening</span><ArrowRight size={17} aria-hidden="true" />
-    </Link>
-  );
-}

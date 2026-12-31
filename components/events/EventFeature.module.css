@@ -31,14 +31,9 @@
 .portrait { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 999px 999px 10px 10px; box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--leaf); margin: 6px; }
 .portrait img { object-fit: cover; }
 
-.notice { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; min-height: 48px; padding: 10px 22px; color: #063a60; background: #fff; border-radius: 14px; font-size: 16px; line-height: 1.35; text-align: center; text-decoration: none; text-wrap: balance; }
-.notice strong { color: #3c7520; }
-.notice:hover span { text-decoration: underline; text-underline-offset: 4px; }
-.notice:focus-visible { outline: 3px solid #7fb547; outline-offset: 3px; }
 
 @media (min-width: 900px) {
   .inner { grid-template-columns: minmax(0, 1fr) 480px; gap: 64px; align-items: center; }
   .leaf { top: 10px; right: -90px; width: 330px; }
 }
-@media (max-width: 560px) { .notice { flex-direction: column; } .notice svg { display: none; } }
 @media (prefers-reduced-motion: reduce) { .cta { transition: none; } }
